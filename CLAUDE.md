@@ -30,7 +30,7 @@ Pitch vor der Geschäftsleitung: 12.12.2026. Alle Daten sind frei erfunden.
 Die Werte in `index.html` (Zeile `const PARAMS = …`) und die Demo-Daten nie von Hand ändern,
 immer über `modell/trainieren.py`.
 
-## Entscheidungen (Stand 27.11.2026)
+## Entscheidungen (Stand 01.12.2026)
 
 | Nr. | Thema | Entscheidung | Grund |
 |---|---|---|---|
@@ -56,6 +56,10 @@ immer über `modell/trainieren.py`.
 | 14 | Angebote (27.11.2026) | Pro Haushalt passende Bankangebote als Hilfe für die Beratung; nie am Telefon. Telefonskript nur mit Halbsatz «…, zum Beispiel bei der Vorsorge oder beim Sparen.» | Termin-Chance schützen; Schätzung unsicher; Anlagen brauchen Eignungsprüfung |
 | 14b | Ort der Angebote | Leitfaden, Teil «Beratung vorbereiten»: Haushalte mit «Termin vereinbart» (Umschaltung auf alle); Knopf in der Anrufliste; keine Spalte, nichts im Export | Anrufer sieht keine Produkte; Vermögensdaten bleiben im Browser |
 | 14c | Regeln | R1 Lohn → Säule 3a; R2 Anteil 0–20 % → 3a zweite Person; R3 Anteil 0 % → Vorsorge Person ohne Einkommen; R4 Hypothek → Hypothek / indirekte Amortisation; R5 Delta > 1'500 und Alter ≥ 45 → PK-Einkauf; R6 Depot ≥ 50'000 → Anlageberatung; R7 Kinder und Depot < 50'000 → Fondssparplan. Reihenfolge R2, R3, R1, R5, R4, R6, R7, höchstens 3. Feste Regeln, kein Modell, ändern den Rang nicht | Nachvollziehbar; keine Daten zu Abschlüssen |
+| 15 | Vormonat (01.12.2026) | Wer in einem früheren Monat «Termin» oder «kein Interesse» hatte, kommt nicht mehr auf die Liste (eigener Teil im Balken); «nicht erreicht» bleibt. Quelle: Einträge im Browser oder eingelesene Anrufliste des Vormonats (neuere Einträge im Browser bleiben). Export enthält dafür `eingetragen_am` und die früher erreichten Haushalte | Blatt «Von der Analyse zum Tool»: Rückmeldungen aus dem Vormonat gehören zu den Eingangsdaten; sonst stimmt die Marke nicht |
+| 16 | Prüfung beim Einlesen (01.12.2026) | Doppelte Haushalte zählen einmal. Nicht bewertet: Zivilstand unbekannt, Anteil ausserhalb 0–50 %, Lohn/Rente negativ, unter 1'000 (aber > 0) oder über 100'000 CHF im Monat, Kinder nicht ganzzahlig 0–10. Depot unter 1'000 CHF gilt als unklar und wird nicht verwendet. Gründe werden gezählt angezeigt | Grenzen aus der bereinigten Testwelle (kleinster Lohn 2'421, kleinste Rente 1'416, kleinstes Depot 5'000); Fehlerarten aus der Bereinigung |
+| 17 | Wirkung (01.12.2026) | Nach dem Fitness-Check («Beratung vorbereiten»): Beratung abgeschlossen ja/nein und Bundessteuer laut Unterlagen in 3 Stufen (≥ 500 mehr / kaum / ≥ 500 weniger), nie ein Frankenbetrag. Management-Übersicht: Abschlüsse pro 200 Anrufe (zufällig ≈ 36) und Anteil «bei den Richtigen» (Erwartung gut 9 von 10) | Messgrösse aus dem Blatt und eigener Nutzen-Satz (Entscheid 7) |
+| 18 | Aufteilung (01.12.2026) | Kein «Team festlegen»: Die Liste bis zur Marke wird reihum (Schlangenreihenfolge) auf alle Berater verteilt, die sich in diesem Browser angemeldet haben; meldet sich ein weiterer an, wird neu aufgeteilt. Unter der Anmeldung: Häkchen «Nur meine Haushalte» (Filter und Export: bis zur Marke nur die eigenen, nach der Marke alle) und die Namen der Aufteilung (Klick entfernt einen Namen). Export pro Person über das Häkchen | Blatt: 14 Spezialisten arbeiten die Liste ab; Wunsch: Aufteilung hängt an der angemeldeten Person |
 | 14d | Formulierung | Pro Angebot eine Einstiegsfrage; «Nicht tun»: erst Steuer rechnen, keine geschätzte Zahl, Anlagen erst nach Anlegerprofil, Karte ist Vorschlag | Gespräch öffnen statt verkaufen |
 
 ## Kennzahlen (geprüft)
@@ -69,10 +73,14 @@ immer über `modell/trainieren.py`.
 ## Offene Punkte
 
 - Tabelle «Von der Analyse zum Tool» und Folien für den Pitch (Botschaften vom Team noch zu bestätigen).
-- Pilot: gemeinsame Ablage der Ergebnisse für 14 Spezialisten (heute speichert jeder Browser für sich).
+- Pilot: gemeinsame Ablage der Ergebnisse für 14 Spezialisten (heute speichert jeder Browser für sich). Betrifft auch die Aufteilung (Entscheid 18): Sie kennt nur die Berater, die sich im selben Browser angemeldet haben.
 - Pilot: Vergleichsgruppe (z. B. 10 % zufällig gezogene Mehrzahler) beantragen.
 - Kantons- und Gemeindesteuer nachziehen, sobald der Kanton entscheidet.
 - Team bestätigen: Depot löst neu Angebote aus (R6, R7), ändert die Nutzung aus Entscheid 8 (Rang bleibt unberührt).
 - Grenzen der Angebots-Regeln (20 %, 1'500 CHF, 45 Jahre, 50'000 CHF) von Team oder Vorsorge-Fachperson prüfen. Demo (215 Haushalte auf der Liste): R1 auf allen Karten, R3 auf 187; Depot ≥ 50'000 trifft auf 201 zu.
 - Pilot: pro Angebot festhalten, was daraus wurde (nicht angesprochen / kein Interesse / Interesse / abgeschlossen); Übersicht nur mit Summen, ohne Haushalt-Nummern. Braucht gemeinsame Ablage und Vergleichsgruppe.
 - Pilot: prüfen, ob die Termin-Quote mit dem neuen Halbsatz im Telefonskript gleich bleibt.
+- Team klären: Die «Chance Termin» ist auf `beratung_abgeschlossen` der Testwelle gelernt (17,8 % Ja). Seit Entscheid 17 werden Termin und Abschluss getrennt erfasst.
+- Team klären: Das Blatt nennt «Abschlüsse pro 200 Termine» und «19 von 100»; der Navigator zeigt Abschlüsse pro 200 Anrufe und rechnet mit 17,8 %.
+- Beispieldaten der Management-Übersicht: 65 Termine aus 304 Anrufen (21 %) liegen weit unter der Erwartung mit Liste (rund 52 %); Abschlüsse dort 34 pro 200 Anrufe, also unter dem Vergleichswert 36. Vor dem Pitch anpassen oder bewusst so lassen.
+- Pilot: Modell mit den gesammelten Ergebnissen (Entscheid 17) neu lernen («Das Modell lernt weiter»).

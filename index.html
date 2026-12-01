@@ -136,6 +136,13 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
 .text li{margin:3px 0}
 .zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .mtab td,.mtab th{padding:6px 10px}
+.status ul{margin:4px 0 0;padding-left:20px}
+.zu{color:var(--leise)}
+.meine{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.meine label{display:flex;gap:6px;align-items:center;color:var(--tinte)}
+.link-knopf{font:inherit;font-size:inherit;background:none;border:0;padding:0;color:var(--linde);text-decoration:underline;cursor:pointer}
+.nachher{display:flex;flex-wrap:wrap;gap:10px 24px;margin:4px 0 10px}
+.nachher label{display:flex;flex-direction:column;gap:4px;font-size:14px}
 [hidden]{display:none!important}
 @media (max-width:640px){h1{font-size:24px}.wrap{padding:18px 14px 40px}.kenn .w{font-size:22px}}
 @media (prefers-reduced-motion:no-preference){tr.marke td{transition:background .2s}}
@@ -151,6 +158,10 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
     <div class="kopf-rechts">
       <button type="button" class="knopf-crm" id="crm-knopf">Connect to TLKB CRM</button>
       <div class="berater" id="berater-box"><span id="berater-name"></span> <button type="button" id="berater-wechsel" class="klein-knopf">Berater ändern</button></div>
+      <div class="berater meine">
+        <label><input type="checkbox" id="nur-meine" checked> Nur meine Haushalte</label>
+        <div class="klein" id="aufteilung"></div>
+      </div>
     </div>
     <dialog class="pop" id="crm-popup">
       <h2>TLKB CRM</h2>
@@ -162,6 +173,8 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
         <input type="file" id="datei" accept=".csv,text/csv" hidden>
       </label>
       <button class="knopf zweit" id="demo">Testhaushalte laden</button>
+      <button class="knopf zweit" id="rueck-knopf" title="Exportierte Anrufliste eines früheren Monats einlesen">Rückmeldungen Vormonat einlesen</button>
+      <input type="file" id="rueck-datei" accept=".csv,text/csv" hidden>
     </div>
   </header>
 
@@ -220,6 +233,12 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
           <div class="dbal" id="d-balken"></div>
         </div>
       </div>
+      <h3 style="margin-top:22px">Wirkung seit Beginn der Kampagne</h3>
+      <div class="kpis">
+        <div class="kpi" style="--k:var(--linde)"><div class="titel">Beratungen abgeschlossen</div><div class="gross" id="w-abschl">–</div><div class="sub" id="w-abschl-s"></div></div>
+        <div class="kpi" style="--k:var(--mehr)"><div class="titel">Bei den Richtigen</div><div class="gross" id="w-richtig">–</div><div class="sub" id="w-richtig-s"></div></div>
+        <div class="kpi" style="--k:var(--hinweis)"><div class="titel">Fitness-Checks ohne Eintrag</div><div class="gross" id="w-offen">–</div><div class="sub" id="w-offen-s"></div></div>
+      </div>
       <p class="klein" style="margin-top:14px" id="dash-hinweis"></p>
     </section>
 
@@ -232,7 +251,7 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
       </div>
       <p class="rueck" id="rueck"></p>
       <div class="tabelle"><table>
-        <thead><tr><th class="num">Rang</th><th>Haushalt</th><th class="num">Bundessteuer ab 2032</th><th class="num">Chance Termin</th><th>Begründung</th><th>Kanal</th><th>Hypothek</th><th>Depot</th><th class="num">Berater&shy;kontakte<br>12 Monate</th><th>Ergebnis</th><th>Berater</th></tr></thead>
+        <thead><tr><th class="num">Rang</th><th>Haushalt</th><th class="num">Bundessteuer ab 2032</th><th class="num">Chance Termin</th><th>Begründung</th><th>Kanal</th><th>Hypothek</th><th>Depot</th><th class="num">Berater&shy;kontakte<br>12 Monate</th><th>Ergebnis</th><th>Spezialist</th></tr></thead>
         <tbody id="tb-liste"></tbody>
       </table></div>
     </section>
@@ -264,7 +283,7 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
             <li><em>«Woher wissen Sie, dass wir betroffen sind?»</em> «Wir sehen nur, was über Ihre Konten bei uns läuft. Daraus ergibt sich ein grober Hinweis, mehr nicht. Darum der Fitness-Check.»</li>
           </ul>
           <h3>Abschluss</h3>
-          <p>Termin festhalten und das Ergebnis in der Anrufliste eintragen.</p>
+          <p>Termin festhalten und das Ergebnis in der Anrufliste eintragen. Nach dem Fitness-Check unter «Beratung vorbereiten» festhalten, ob die Beratung abgeschlossen wurde und was die Steuerrechnung ergab.</p>
           <h3>Nicht tun</h3>
           <p>Keine geschätzte Zahl nennen. Am Telefon keine Steuerberatung und keine Produkte. Keine Aussage zu Kantons- oder Gemeindesteuer.</p>
         </div>
@@ -287,6 +306,16 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
           <label><input type="checkbox" id="bv-alle"> alle Haushalte der Anrufliste zeigen</label>
         </div>
         <div id="bv-karte"></div>
+        <div id="bv-nachher" hidden>
+          <h3>Nach dem Fitness-Check festhalten</h3>
+          <div class="nachher">
+            <label>Beratung abgeschlossen
+              <select id="bv-abschluss" class="bv-wahl"><option value="">offen</option><option value="ja">ja</option><option value="nein">nein</option></select></label>
+            <label>Bundessteuer laut Fitness-Check (aus den Unterlagen)
+              <select id="bv-steuer" class="bv-wahl"><option value="">offen</option><option value="mehr">mindestens 500 CHF mehr</option><option value="kaum">kaum Änderung</option><option value="weniger">mindestens 500 CHF weniger</option></select></label>
+          </div>
+          <p class="klein">Nur die Stufe eintragen, keinen Frankenbetrag. Daraus zeigt die Management-Übersicht, ob die Beratungen bei den Richtigen landen.</p>
+        </div>
         <h3>Nicht tun</h3>
         <ul>
           <li>Nicht mit dem Produkt beginnen. Zuerst die Steuer mit den Unterlagen ausrechnen, dann die Angebote.</li>
@@ -302,12 +331,15 @@ select.bv-wahl{padding:5px 6px;border:1px solid var(--linie);border-radius:5px;b
         <div class="text">
           <h2>So entsteht die Anrufliste</h2>
           <ul>
+            <li>Beim Einlesen prüft das Tool die Datei: Doppelte Haushalte zählen nur einmal. Zeilen mit unbekanntem Zivilstand, einem Anteil des tieferen Einkommens ausserhalb von 0 bis 50 %, unplausiblen Lohn- oder Rentenbeträgen (negativ, unter 1’000 oder über 100’000 CHF im Monat) oder einer unplausiblen Kinderzahl werden nicht bewertet. Ein Depot unter 1’000 CHF gilt als unklar (vermutlich in Tausend erfasst) und wird nicht angezeigt.</li>
             <li>Konkubinatspaare fallen heraus: Sie werden schon heute einzeln besteuert, für sie ändert sich nichts.</li>
+            <li>Wer in einem früheren Monat schon einen Termin vereinbart oder kein Interesse hatte, kommt nicht mehr auf die Liste. «Nicht erreicht» bleibt auf der Liste. Die Ergebnisse stammen aus diesem Browser oder aus der eingelesenen Anrufliste des Vormonats.</li>
             <li>Das Tool schätzt für jeden Haushalt die Änderung der direkten Bundessteuer ab 2032.</li>
             <li>Auf die Anrufliste kommen nur Haushalte, die geschätzt mindestens 500 Franken mehr zahlen. Wer mindestens 500 Franken weniger zahlt, erhält den Informationstext. Dazwischen ändert sich kaum etwas; diese Haushalte werden nicht kontaktiert.</li>
             <li>Für jeden Haushalt auf der Liste schätzt das Tool die Chance, dass er bei einem Anruf einen Termin vereinbart.</li>
             <li>Sortiert wird nach Chance mal geschätzter Mehrbelastung, nicht nach Vermögen.</li>
             <li>Die Marke steht dort, wo die Summe der Chancen das Ziel an Terminen erreicht.</li>
+            <li>Die Liste bis zur Marke wird reihum auf alle Berater verteilt, die sich angemeldet haben (1, 2, 3 … und in der nächsten Runde rückwärts), damit alle eine ähnlich gute Mischung bekommen. Meldet sich ein weiterer Berater an, wird neu aufgeteilt.</li>
           </ul>
           <h3>Welche Daten zählen</h3>
           <p>Für die Rechnung: Zivilstand, Lohn, Rente, Anteil des tieferen Einkommens, Anzahl Kinder, Alter. Hypothek, Depot und Beraterkontakte werden nur angezeigt und beeinflussen den Rang nicht.</p>
@@ -1243,38 +1275,66 @@ W12997,verheiratet,75.9,0,5701,37.0,0,788000,407242,1</script>
 const PARAMS = {"reg": {"intercept": -431.98839342540305, "coef": {"lohn": 145.41246311763715, "rente": 101.82466537864673, "anteil": -49.1779072685928, "kinder": -15.512690689403172, "alter": -0.810309104409896}, "mae": 583.4574024002817, "p10": -918.371911025805, "p90": 900.3045493753858}, "clf": {"intercept": -1.9878276913400614, "coef": {"eb": 0.03551096508741256, "tel": 0.29151250880789875, "konkubinat": -0.8746100318957123, "lohn": 0.14080524244403222, "rente": -0.15320343711602152, "anteil": -0.4531297703468809, "kinder": 0.2442839474588078, "alter": -0.09848425693560016}, "mean": {"eb": 0.3395238095238095, "tel": 0.3485714285714286, "konkubinat": 0.1376190476190476, "lohn": 9.559479047619048, "rente": 1.5935928571428573, "anteil": 29.070619047619047, "kinder": 0.8890476190476191, "alter": 47.731095238095236}, "scale": {"eb": 0.4735476663338649, "tel": 0.47651798261461453, "konkubinat": 0.34449970297733773, "lohn": 6.325402866450036, "rente": 2.8387647225420034, "anteil": 16.670163783513377, "kinder": 1.0289032753924825, "alter": 16.849970177746005}}};
 const PFLICHT = ['haushalt_id','zivilstand','lohn_total_monat','renten_total_monat','anteil_tieferes_einkommen','anzahl_kinder','alter_mittel'];
 function zahl(v){ if(v===undefined||v===null) return NaN; const s=String(v).replace(/["'’\s]/g,'').replace(',', '.'); if(s==='') return NaN; return Number(s); }
-function parseCSV(text){
+// Zerlegt eine Zeile; Felder in Anführungszeichen dürfen das Trennzeichen enthalten.
+function csvFelder(z,trenn){
+  const w=[]; let f='', q=false;
+  for(let i=0;i<z.length;i++){ const c=z[i];
+    if(q){ if(c==='"'){ if(z[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===trenn){ w.push(f.trim()); f=''; } else f+=c; }
+  w.push(f.trim()); return w;
+}
+function parseCSV(text,pflicht){
+  pflicht=pflicht||PFLICHT;
   text=text.replace(/^\uFEFF/,'');
   const zeilen=text.split(/\r?\n/).filter(z=>z.trim()!=='');
   if(zeilen.length<2) return {fehler:'Die Datei enthält keine Datenzeilen.'};
   const kopf=zeilen[0]; const trenn=(kopf.split(';').length>kopf.split(',').length)?';':',';
-  const spalten=kopf.split(trenn).map(s=>s.trim().replace(/^"|"$/g,'').toLowerCase());
-  const fehlt=PFLICHT.filter(c=>!spalten.includes(c));
+  const spalten=csvFelder(kopf,trenn).map(s=>s.toLowerCase());
+  const fehlt=pflicht.filter(c=>!spalten.includes(c));
   if(fehlt.length) return {fehler:'In der Datei fehlen diese Spalten: '+fehlt.join(', ')+'.'};
-  const rows=zeilen.slice(1).map(z=>{const w=z.split(trenn).map(s=>s.trim().replace(/^"|"$/g,'')); const o={}; spalten.forEach((c,i)=>o[c]=w[i]); return o;});
+  const rows=zeilen.slice(1).map(z=>{const w=csvFelder(z,trenn); const o={}; spalten.forEach((c,i)=>o[c]=w[i]); return o;});
   return {rows};
 }
-function bewerten(rows){
-  const R=PARAMS.reg, C=PARAMS.clf; const out=[]; let unvollst=0, alterErgaenzt=0;
+// Prüfung beim Einlesen. Grenzen aus der bereinigten Testwelle (3'000 Haushalte):
+// Anteil 0–50 %, Lohn und Rente 0 oder 1'000–100'000 CHF im Monat, Kinder 0–10, Depot ab 5'000 CHF.
+const GRUENDE={unvollst:'unvollständig', doppelt:'doppelt (nur die erste Zeile zählt)', zivilstand:'Zivilstand unbekannt',
+  anteil:'Anteil tieferes Einkommen nicht zwischen 0 und 50 %', betrag:'Lohn oder Rente unplausibel (negativ, unter 1’000 oder über 100’000 CHF im Monat)', kinder:'Kinderzahl unplausibel'};
+const ZIVILSTAENDE=['verheiratet','eingetragene partnerschaft','konkubinat'];
+function betragUnplausibel(v){ return v<0 || v>100000 || (v>0 && v<1000); }
+function bewerten(rows,frueher){
+  const R=PARAMS.reg, C=PARAMS.clf; const out=[]; let unvollst=0, alterErgaenzt=0, depotUnklar=0;
+  const grund={}; const zaehle=k=>{ grund[k]=(grund[k]||0)+1; }; const gesehen=new Set();
   for(const r of rows){
-    const lohn=zahl(r.lohn_total_monat)/1000, rente=zahl(r.renten_total_monat)/1000, anteil=zahl(r.anteil_tieferes_einkommen), kinder=zahl(r.anzahl_kinder);
+    const id=String(r.haushalt_id||'').trim();
+    const lohnChf=zahl(r.lohn_total_monat), renteChf=zahl(r.renten_total_monat);
+    const lohn=lohnChf/1000, rente=renteChf/1000, anteil=zahl(r.anteil_tieferes_einkommen), kinder=zahl(r.anzahl_kinder);
     let alter=zahl(r.alter_mittel);
-    if(!r.haushalt_id||[lohn,rente,anteil,kinder].some(Number.isNaN)){unvollst++; continue;}
+    if(!id||[lohn,rente,anteil,kinder].some(Number.isNaN)){unvollst++; zaehle('unvollst'); continue;}
+    if(gesehen.has(id)){ zaehle('doppelt'); continue; } gesehen.add(id);
+    const zs=String(r.zivilstand||'').trim().toLowerCase();
+    if(!ZIVILSTAENDE.includes(zs)){ zaehle('zivilstand'); continue; }
+    if(anteil<0||anteil>50){ zaehle('anteil'); continue; }
+    if(betragUnplausibel(lohnChf)||betragUnplausibel(renteChf)){ zaehle('betrag'); continue; }
+    if(!Number.isInteger(kinder)||kinder<0||kinder>10){ zaehle('kinder'); continue; }
     if(Number.isNaN(alter)||alter<18||alter>110){alter=C.mean.alter; alterErgaenzt++;}
-    const konk=String(r.zivilstand||'').trim().toLowerCase()==='konkubinat'?1:0;
+    const konk=zs==='konkubinat'?1:0;
     const delta=R.intercept+R.coef.lohn*lohn+R.coef.rente*rente+R.coef.anteil*anteil+R.coef.kinder*kinder+R.coef.alter*alter;
     const x={eb:0,tel:1,konkubinat:konk,lohn,rente,anteil,kinder,alter};
     let z=C.intercept; for(const k in C.coef) z+=C.coef[k]*(x[k]-C.mean[k])/C.scale[k];
     const chance=1/(1+Math.exp(-z));
-    const hyp=zahl(r.hypothek_saldo), dep=zahl(r.depotwert), bk=zahl(r.beraterkontakte_12m);
+    const hyp=zahl(r.hypothek_saldo), bk=zahl(r.beraterkontakte_12m); let dep=zahl(r.depotwert);
+    if(!Number.isNaN(dep) && (dep<0 || (dep>0 && dep<1000))){ dep=NaN; depotUnklar++; }
     let gruppe; if(konk) gruppe='konkubinat'; else if(delta>=500) gruppe='liste'; else if(delta<=-500) gruppe='info'; else gruppe='kaum';
-    out.push({id:String(r.haushalt_id), delta, von:delta+R.p10, bis:delta+R.p90, chance, punkte:Math.max(delta,0)*chance, gruppe, anteil, kinder, lohn, alter,
+    const fr = gruppe==='liste' && frueher ? frueher(id) : null;
+    if(fr) gruppe='frueher';
+    out.push({id, delta, von:delta+R.p10, bis:delta+R.p90, chance, punkte:Math.max(delta,0)*chance, gruppe, frueher:fr, anteil, kinder, lohn, alter,
       hyp:Number.isNaN(hyp)?null:hyp>0, dep:Number.isNaN(dep)?null:dep, bk:Number.isNaN(bk)?null:bk});
   }
   const liste=out.filter(h=>h.gruppe==='liste').sort((a,b)=>b.punkte-a.punkte||(a.id<b.id?-1:1));
   liste.forEach((h,i)=>h.rang=i+1);
   const info=out.filter(h=>h.gruppe==='info').sort((a,b)=>a.delta-b.delta||(a.id<b.id?-1:1));
-  return {alle:out, liste, info, kaum:out.filter(h=>h.gruppe==='kaum').length, konk:out.filter(h=>h.gruppe==='konkubinat').length, unvollst, alterErgaenzt};
+  const frueherListe=out.filter(h=>h.gruppe==='frueher').sort((a,b)=>b.punkte-a.punkte||(a.id<b.id?-1:1));
+  return {alle:out, liste, info, frueher:frueherListe, kaum:out.filter(h=>h.gruppe==='kaum').length, konk:out.filter(h=>h.gruppe==='konkubinat').length, unvollst, alterErgaenzt, grund, depotUnklar};
 }
 function marke(liste, ziel){ let s=0; for(let i=0;i<liste.length;i++){ s+=liste[i].chance; if(s>=ziel) return {n:i+1, erwartet:s}; } return {n:liste.length, erwartet:s, nichtErreicht:true}; }
 function begruendung(h){
@@ -1325,6 +1385,28 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
   try{ ergebnisse=JSON.parse(localStorage.getItem('tlkb-ergebnisse-v1')||'{}')||{}; }catch(e){ ergebnisse={}; }
   function speichern(){ try{ localStorage.setItem('tlkb-ergebnisse-v1',JSON.stringify(ergebnisse)); }catch(e){} }
 
+  // Nach dem Fitness-Check: {abschluss:'ja'|'nein', steuer:'mehr'|'kaum'|'weniger', zeit}
+  let beratungen={};
+  try{ beratungen=JSON.parse(localStorage.getItem('tlkb-beratung-v1')||'{}')||{}; }catch(e){ beratungen={}; }
+  function speichereBeratungen(){ try{ localStorage.setItem('tlkb-beratung-v1',JSON.stringify(beratungen)); }catch(e){} }
+
+  // Aufteilung: alle Berater, die sich in diesem Browser angemeldet haben (in der Reihenfolge der ersten Anmeldung)
+  let team=[], person='';
+  try{ team=JSON.parse(localStorage.getItem('tlkb-berater-alle-v1')||'[]')||[]; if(!Array.isArray(team)) team=[]; }catch(e){ team=[]; }
+  function speichereTeam(){ try{ localStorage.setItem('tlkb-berater-alle-v1',JSON.stringify(team)); }catch(e){} }
+
+  let rohtext='';
+  const monatsbeginn=()=>{ const j=new Date(); return new Date(j.getFullYear(),j.getMonth(),1); };
+  const tag=d=>{ const x=new Date(d); return isNaN(x)?'':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+  const monatName=d=>new Date(d).toLocaleDateString('de-CH',{month:'long',year:'numeric'});
+  // Ergebnis aus einem früheren Monat, das den Haushalt von der Liste nimmt (Termin oder kein Interesse)
+  function frueheresErgebnis(id){
+    const e=ergebnisse[id], z=zuordnung[id];
+    if(!(e==='termin'||e==='kein') || !z) return null;
+    const d=new Date(z.zeit); if(isNaN(d) || d>=monatsbeginn()) return null;
+    return {e, zeit:z.zeit, berater:z.berater};
+  }
+
   // Beraterlogik: Der Browser kann den Windows-Benutzer nicht auslesen. Darum wird jeder Computer
   // (genauer: jeder Browser) einmal einem Berater zugeordnet. Wer hier ein Ergebnis einträgt, ist dieser Berater.
   let zuordnung={}, berater='';
@@ -1341,14 +1423,17 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
     const n=eingabe.trim().replace(/\s+/g,' ').slice(0,40);
     if(!n) return !!berater;
     berater=n; try{ localStorage.setItem('tlkb-berater-v1',berater); }catch(e){}
-    beraterAnzeigen(); return true;
+    if(!team.includes(berater)){ team.push(berater); speichereTeam(); }
+    beraterAnzeigen(); aufteilungAnzeigen(); if(daten) liste(); return true;
   }
   // true, wenn der aktuelle Berater den Fall bearbeiten darf (neu zugeordnet oder bewusst übernommen)
-  function zuordnen(id){
+  function zuordnen(id,zu){
     if(!berater && !beraterFragen()) return false;
     const z=zuordnung[id];
     if(z && z.berater!==berater){
       if(!window.confirm('Dieser Haushalt ('+id+') gehört '+z.berater+'. Trotzdem '+berater+' zuordnen?')) return false;
+    } else if(!z && zu && zu!==berater){
+      if(!window.confirm('Dieser Haushalt ('+id+') ist '+zu+' zugeteilt. Trotzdem '+berater+' zuordnen?')) return false;
     }
     zuordnung[id]={berater:berater, zeit:new Date().toISOString()};
     speichereZuordnung(); return true;
@@ -1356,17 +1441,26 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
 
   function el(tag,attrs,text){ const e=document.createElement(tag); if(attrs) for(const k in attrs){ if(k==='class') e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } if(text!==undefined) e.textContent=text; return e; }
 
-  function laden(text,name){
+  function laden(text,name,zielBehalten){
     const p=parseCSV(text);
     if(p.fehler){ $('#status').replaceChildren(el('span',{class:'fehler'},p.fehler)); return; }
-    daten=bewerten(p.rows); quelle=name;
+    daten=bewerten(p.rows,frueheresErgebnis); quelle=name; rohtext=text;
     const n=daten.alle.length;
-    ziel = n<3000 ? Math.max(1,Math.round(200*n/3000)) : 200;
-    $('#ziel').value=ziel;
-    $('#ziel-hinweis').textContent = n<3000 ? 'entspricht 200 Terminen bei 3’000 Kandidaten' : '';
-    let s=quelle+': '+fmt.format(n)+' Haushalte bewertet.';
-    if(daten.unvollst) s+=' '+fmt.format(daten.unvollst)+' Zeilen waren unvollständig und wurden nicht bewertet.';
-    $('#status').textContent=s;
+    if(!zielBehalten){
+      ziel = n<3000 ? Math.max(1,Math.round(200*n/3000)) : 200;
+      $('#ziel').value=ziel;
+      $('#ziel-hinweis').textContent = n<3000 ? 'entspricht 200 Terminen bei 3’000 Kandidaten' : '';
+    }
+    const st=$('#status'); st.replaceChildren(quelle+': '+fmt.format(n)+' Haushalte bewertet.');
+    const gr=Object.keys(daten.grund);
+    if(gr.length){
+      const weg=gr.reduce((s,k)=>s+daten.grund[k],0);
+      st.append(' ');
+      st.appendChild(el('span',{class:'fehler'},fmt.format(weg)+(weg===1?' Zeile wurde':' Zeilen wurden')+' nicht bewertet:'));
+      const ul=el('ul'); for(const k of gr) ul.appendChild(el('li',null,fmt.format(daten.grund[k])+' × '+GRUENDE[k])); st.appendChild(ul);
+    }
+    if(daten.depotUnklar) st.appendChild(el('p',{class:'klein'},'Bei '+fmt.format(daten.depotUnklar)+(daten.depotUnklar===1?' Haushalt':' Haushalten')+' ist der Depotwert unklar (unter 1’000 CHF, vermutlich in Tausend erfasst). Er wird nicht angezeigt und für die Angebote nicht verwendet.'));
+    if(daten.frueher.length) st.appendChild(el('p',{class:'klein'},fmt.format(daten.frueher.length)+' Haushalte wurden schon in einem früheren Monat erreicht (Termin oder kein Interesse) und stehen nicht mehr auf der Anrufliste.'));
     $('#m-alter').textContent = daten.alterErgaenzt ? 'Bei '+fmt.format(daten.alterErgaenzt)+' Haushalten fehlte das Alter; dort rechnet das Tool mit dem Durchschnitt der Testwelle (48 Jahre).' : '';
     $('#leer').hidden=true; $('#inhalt').hidden=false; { const b=document.querySelector('#inhalt .bilanz'); if(b) b.hidden=false; }
     alles();
@@ -1379,9 +1473,11 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
   function beratung(){
     if(!daten) return;
     const alle=$('#bv-alle').checked;
-    const kand=daten.liste.filter(h=>alle||ergebnisse[h.id]==='termin');
+    // Haushalte mit Termin (auch aus früheren Monaten), auf Wunsch alle der Anrufliste
+    const kand=daten.liste.filter(h=>alle||ergebnisse[h.id]==='termin').concat(daten.frueher.filter(h=>ergebnisse[h.id]==='termin'));
     const s=$('#bv-haushalt'); s.replaceChildren();
     const karte=$('#bv-karte'); karte.replaceChildren();
+    $('#bv-nachher').hidden=true;
     if(!kand.length){
       s.disabled=true; s.appendChild(el('option',null,'–'));
       karte.appendChild(el('p',{class:'klein'},'Noch kein Haushalt mit «Termin vereinbart». Tragt das Ergebnis in der Anrufliste ein oder zeigt alle Haushalte der Anrufliste.'));
@@ -1389,10 +1485,11 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
     }
     s.disabled=false;
     if(!kand.some(h=>h.id===bvAuswahl)) bvAuswahl=kand[0].id;
-    for(const h of kand){ const o=el('option',{value:h.id},'Rang '+h.rang+' · '+h.id+(ergebnisse[h.id]==='termin'?' · Termin':'')); if(h.id===bvAuswahl) o.selected=true; s.appendChild(o); }
+    const wo=h=>h.rang?'Rang '+h.rang:'Termin aus '+monatName(h.frueher.zeit);
+    for(const h of kand){ const b=beratungen[h.id]; const o=el('option',{value:h.id},wo(h)+' · '+h.id+(ergebnisse[h.id]==='termin'?' · Termin':'')+(b&&b.abschluss?' · Beratung: '+b.abschluss:'')); if(h.id===bvAuswahl) o.selected=true; s.appendChild(o); }
     const h=kand.find(x=>x.id===bvAuswahl);
     const kurz=el('div',{class:'bv-kurz'});
-    kurz.appendChild(el('p',null,null)).appendChild(el('strong',null,'Haushalt '+h.id+' (Rang '+h.rang+')'));
+    kurz.appendChild(el('p',null,null)).appendChild(el('strong',null,'Haushalt '+h.id+' ('+wo(h)+')'));
     kurz.appendChild(el('p',null,begruendung(h)));
     kurz.appendChild(el('p',{class:'klein'},'Hypothek: '+(h.hyp===null?'–':(h.hyp?'ja':'nein'))+' · Depot: '+depotStufe(h.dep)));
     karte.appendChild(kurz);
@@ -1407,6 +1504,17 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
     }
     karte.appendChild(ol);
     karte.appendChild(el('p',{class:'klein',style:'white-space:normal'},'Vorschlag aus Bankdaten zur Vorbereitung. Im Gespräch mit den Unterlagen prüfen. Anlageprodukte erst nach der Eignungsprüfung.'));
+    // Nach dem Fitness-Check: nur bei Haushalten mit Termin
+    const mitTermin=ergebnisse[h.id]==='termin';
+    $('#bv-nachher').hidden=!mitTermin;
+    if(mitTermin){ const b=beratungen[h.id]||{}; $('#bv-abschluss').value=b.abschluss||''; $('#bv-steuer').value=b.steuer||''; }
+  }
+  function nachherSpeichern(){
+    if(!bvAuswahl) return;
+    const a=$('#bv-abschluss').value, st=$('#bv-steuer').value;
+    if(!a && !st) delete beratungen[bvAuswahl];
+    else beratungen[bvAuswahl]={abschluss:a, steuer:st, zeit:new Date().toISOString()};
+    speichereBeratungen(); beratung();
   }
   function zurBeratung(id){
     bvAuswahl=id; $('#bv-alle').checked=false; beratung();
@@ -1416,7 +1524,9 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
 
   function bilanz(){
     const n=daten.alle.length;
-    const teile=[['Anrufliste',daten.liste.length,'var(--linde)'],['Information statt Beratung',daten.info.length,'var(--weniger)'],['kaum Änderung',daten.kaum,'var(--grau)'],['Konkubinat',daten.konk,'var(--grau-hell)']];
+    const teile=[['Anrufliste',daten.liste.length,'var(--linde)']];
+    if(daten.frueher.length) teile.push(['schon in früherem Monat erreicht',daten.frueher.length,'var(--hinweis)']);
+    teile.push(['Information statt Beratung',daten.info.length,'var(--weniger)'],['kaum Änderung',daten.kaum,'var(--grau)'],['Konkubinat',daten.konk,'var(--grau-hell)']);
     $('#bilanz-titel').textContent=fmt.format(n)+' Kandidaten';
     const b=$('#balken'); b.replaceChildren(); const lg=$('#legende'); lg.replaceChildren();
     b.setAttribute('aria-label',teile.map(t=>t[0]+' '+t[1]).join(', '));
@@ -1437,12 +1547,50 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
     return td;
   }
 
+  // Aufteilung bis zur Marke reihum (1, 2, 3 … und in der nächsten Runde rückwärts), damit alle eine ähnliche Mischung bekommen
+  function zuteilen(){
+    const m=marke(daten.liste,ziel), n=team.length;
+    daten.liste.forEach((h,i)=>{
+      if(!n || i>=m.n){ h.zu=''; return; }
+      const runde=Math.floor(i/n), pos=i%n; h.zu=team[runde%2===0?pos:n-1-pos];
+    });
+  }
+  const spezialist=h=>zuordnung[h.id]?zuordnung[h.id].berater:(h.zu||'');
+  // Anzeige unter der Anmeldung: Häkchen «Nur meine Haushalte» und auf wen die Liste aufgeteilt ist
+  function aufteilungAnzeigen(){
+    const cb=$('#nur-meine'); cb.disabled=!berater;
+    person = (cb.checked && berater) ? berater : '';
+    const a=$('#aufteilung'); a.replaceChildren();
+    if(!team.length){ a.append('Noch kein Berater angemeldet.'); return; }
+    a.append('Aufgeteilt auf '+(team.length===1?'1 Berater: ':fmt.format(team.length)+' Berater: '));
+    team.forEach((t,i)=>{
+      if(i) a.append(', ');
+      const b=el('button',{type:'button',class:'link-knopf',title:t+' aus der Aufteilung entfernen'},t);
+      b.addEventListener('click',()=>{
+        if(!window.confirm(t+' aus der Aufteilung entfernen? Die Anrufliste wird dann unter den übrigen Beratern neu aufgeteilt. Eingetragene Ergebnisse bleiben.')) return;
+        team=team.filter(x=>x!==t); speichereTeam(); aufteilungAnzeigen(); if(daten) liste();
+      });
+      a.appendChild(b);
+    });
+  }
+
   function liste(){
     const tb=$('#tb-liste'); tb.replaceChildren();
+    zuteilen();
     const m=marke(daten.liste,ziel); const nur=$('#nur-bis').checked;
     if(!daten.liste.length){ const tr=el('tr'); tr.appendChild(el('td',{colspan:'11'},'Kein Haushalt in dieser Datei zahlt geschätzt 500 Franken oder mehr zusätzlich.')); tb.appendChild(tr); }
+    let gezeigt=0;
     daten.liste.forEach((h,i)=>{
       if(nur && i>=m.n) return;
+      // Mit «Nur meine Haushalte»: bis zur Marke nur die eigenen, nach der Marke alle (dort ist niemand zugeteilt)
+      if(person && i<m.n && spezialist(h)!==person) return;
+      if(i<m.n) gezeigt++;
+      if(person && i===m.n && !m.nichtErreicht){
+        if(!gezeigt){ const tr=el('tr'); tr.appendChild(el('td',{colspan:'11'},'Für '+person+' sind bis zur Marke keine Haushalte zugeteilt.')); tb.appendChild(tr); }
+        const mr=el('tr',{class:'marke'});
+        mr.appendChild(el('td',{colspan:'11'},'Marke: Bis hier '+fmt.format(gezeigt)+' Haushalte für '+person+'. Danach folgen die Haushalte nach der Marke, für alle Berater.'));
+        tb.appendChild(mr);
+      }
       const tr=el('tr'); if(i>=m.n) tr.className='nach';
       tr.appendChild(el('td',{class:'num'},String(h.rang)));
       tr.appendChild(el('td',null,h.id));
@@ -1455,24 +1603,25 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
       tr.appendChild(el('td',{class:'num'},h.bk===null?'–':fmt.format(h.bk)));
       const td=el('td'); const sel=el('select',{class:'erg','aria-label':'Ergebnis für '+h.id});
       for(const [v,t] of ERG){ const o=el('option',{value:v},t); if((ergebnisse[h.id]||'offen')===v) o.selected=true; sel.appendChild(o); }
-      const tdB=el('td',{class:'klein'},zuordnung[h.id]?zuordnung[h.id].berater:'–');
+      const tdB=el('td',{class:'klein'+(zuordnung[h.id]?'':' zu')},spezialist(h)||'–');
+      if(!zuordnung[h.id] && h.zu) tdB.title='zugeteilt, noch kein Eintrag';
       const vorb=el('button',{type:'button',class:'klein-knopf'},'Beratung vorbereiten');
       vorb.hidden=ergebnisse[h.id]!=='termin';
       vorb.addEventListener('click',()=>zurBeratung(h.id));
       sel.addEventListener('change',()=>{
-        if(!zuordnen(h.id)){ sel.value=ergebnisse[h.id]||'offen'; return; }
+        if(!zuordnen(h.id,h.zu)){ sel.value=ergebnisse[h.id]||'offen'; return; }
         if(sel.value==='offen') delete ergebnisse[h.id]; else ergebnisse[h.id]=sel.value;
-        speichern(); tdB.textContent=zuordnung[h.id].berater; vorb.hidden=sel.value!=='termin'; rueck(); beratung();
+        speichern(); tdB.textContent=zuordnung[h.id].berater; tdB.className='klein'; tdB.removeAttribute('title'); vorb.hidden=sel.value!=='termin'; rueck(); beratung();
       });
       const box=el('div',{class:'erg-zelle'}); box.appendChild(sel); box.appendChild(vorb); td.appendChild(box); tr.appendChild(td); tr.appendChild(tdB);
       tb.appendChild(tr);
-      if(i===m.n-1 && !m.nichtErreicht){
+      if(i===m.n-1 && !m.nichtErreicht && !person){
         const mr=el('tr',{class:'marke'});
         mr.appendChild(el('td',{colspan:'11'},'Marke: Bis hier sind '+fmt.format(ziel)+' Termine erwartet, aus '+fmt.format(m.n)+' Anrufen.'));
         tb.appendChild(mr);
       }
     });
-    if(m.nichtErreicht && daten.liste.length){ const mr=el('tr',{class:'marke'}); mr.appendChild(el('td',{colspan:'11'},'Das Ziel von '+fmt.format(ziel)+' Terminen ist mit diesen Kandidaten nicht erreichbar. Erwartet sind rund '+fmt.format(Math.round(m.erwartet))+' Termine.')); tb.appendChild(mr); }
+    if(m.nichtErreicht && daten.liste.length && !person){ const mr=el('tr',{class:'marke'}); mr.appendChild(el('td',{colspan:'11'},'Das Ziel von '+fmt.format(ziel)+' Terminen ist mit diesen Kandidaten nicht erreichbar. Erwartet sind rund '+fmt.format(Math.round(m.erwartet))+' Termine.')); tb.appendChild(mr); }
     rueck();
   }
 
@@ -1480,7 +1629,8 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
     if(!daten) return;
     const ids=new Set(daten.liste.map(h=>h.id)); let ang=0, ter=0;
     for(const id in ergebnisse){ if(!ids.has(id)) continue; ang++; if(ergebnisse[id]==='termin') ter++; }
-    $('#rueck').textContent = ang ? 'Bisher eingetragen: '+fmt.format(ang)+(ang===1?' Anruf':' Anrufe')+', davon '+fmt.format(ter)+(ter===1?' Termin':' Termine')+' ('+fmt.format(Math.round(100*ter/ang))+' %). Zum Vergleich: In der Testwelle sagten bei zufälliger Auswahl 17,8 % Ja.' : 'Tragt nach jedem Anruf das Ergebnis ein. So zeigt sich, ob die Liste wirkt. Die Einträge bleiben in diesem Browser gespeichert.';
+    const vor = person ? fmt.format(daten.liste.filter(h=>h.zu===person).length)+' Haushalte bis zur Marke sind '+person+' zugeteilt. ' : (team.length ? 'Die Liste bis zur Marke ist reihum auf '+fmt.format(team.length)+' Berater verteilt. ' : '');
+    $('#rueck').textContent = vor + (ang ?'Bisher eingetragen: '+fmt.format(ang)+(ang===1?' Anruf':' Anrufe')+', davon '+fmt.format(ter)+(ter===1?' Termin':' Termine')+' ('+fmt.format(Math.round(100*ter/ang))+' %). Zum Vergleich: In der Testwelle sagten bei zufälliger Auswahl 17,8 % Ja.' : 'Tragt nach jedem Anruf das Ergebnis ein. So zeigt sich, ob die Liste wirkt. Die Einträge bleiben in diesem Browser gespeichert.');
   }
 
   function info(){
@@ -1511,10 +1661,14 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
     setTimeout(()=>{ knopf.textContent=alt; },2500);
   }
   $('#export-liste').addEventListener('click',e=>{
-    const m=marke(daten.liste,ziel);
-    const z=[['rang','haushalt_id','bundessteuer_delta_geschaetzt_chf','wahrscheinlich_von','wahrscheinlich_bis','chance_termin_prozent','begruendung','kanal','hypothek','depot','beraterkontakte_12m','bis_zur_marke','ergebnis','berater']];
-    for(const h of daten.liste) z.push([h.rang,h.id,r100(h.delta),r100(h.von),r100(h.bis),Math.round(h.chance*100),begruendung(h),'Telefon',h.hyp===null?'':(h.hyp?'ja':'nein'),depotStufe(h.dep),h.bk===null?'':h.bk,h.rang<=m.n?'ja':'nein',(ERG.find(x=>x[0]===(ergebnisse[h.id]||'offen'))||ERG[0])[1],zuordnung[h.id]?zuordnung[h.id].berater:'']);
-    speichereDatei('Anrufliste_Fitness-Check_2032.csv',z,e.currentTarget);
+    zuteilen(); const m=marke(daten.liste,ziel);
+    const z=[['rang','haushalt_id','bundessteuer_delta_geschaetzt_chf','wahrscheinlich_von','wahrscheinlich_bis','chance_termin_prozent','begruendung','kanal','hypothek','depot','beraterkontakte_12m','bis_zur_marke','zugeteilt','ergebnis','berater','eingetragen_am','beratung_abgeschlossen','steuer_laut_fitness_check']];
+    const zeile=(h,rang,bisMarke)=>{ const zo=zuordnung[h.id], b=beratungen[h.id]||{};
+      return [rang,h.id,r100(h.delta),r100(h.von),r100(h.bis),Math.round(h.chance*100),begruendung(h),'Telefon',h.hyp===null?'':(h.hyp?'ja':'nein'),depotStufe(h.dep),h.bk===null?'':h.bk,bisMarke,h.zu||'',(ERG.find(x=>x[0]===(ergebnisse[h.id]||'offen'))||ERG[0])[1],zo?zo.berater:'',zo&&ergebnisse[h.id]?tag(zo.zeit):'',b.abschluss||'',b.steuer||'']; };
+    for(const h of daten.liste){ if(person && h.rang<=m.n && spezialist(h)!==person) continue; z.push(zeile(h,h.rang,h.rang<=m.n?'ja':'nein')); }
+    // Früher erreichte Haushalte kommen mit, damit die Rückmeldungen im nächsten Monat wieder eingelesen werden können
+    if(!person) for(const h of daten.frueher) z.push(zeile(h,'früher erreicht','nein'));
+    speichereDatei('Anrufliste_Fitness-Check_2032'+(person?'_'+person.replace(/[^\wÄÖÜäöüéèà-]+/g,'_'):'')+'.csv',z,e.currentTarget);
   });
   $('#export-info').addEventListener('click',e=>{
     const z=[['haushalt_id','bundessteuer_delta_geschaetzt_chf','kanal']];
@@ -1558,6 +1712,22 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
       const sp=el('div',{class:'spur'}); const a=el('span'); a.style.cssText='width:'+(100*o.lead/max)+'%;background:var(--linde)'; const c=el('span'); c.style.cssText='width:'+(100*(o.gespr-o.lead)/max)+'%;background:var(--weniger)'; sp.append(a,c); bal.appendChild(sp);
       bal.appendChild(el('div',{class:'wert'},String(o.gespr)));
     }
+    // Wirkung seit Beginn: alle Einträge dieses Browsers (alle Monate)
+    let W;
+    if(demo) W={anrufe:Object.values(D.b).reduce((s,o)=>s+o.gespr+o.nicht,0), termine:D.leads, ja:52, nein:6, mehr:47, kaum:3, weniger:1};
+    else{
+      W={anrufe:0, termine:0, ja:0, nein:0, mehr:0, kaum:0, weniger:0};
+      for(const id in ergebnisse){ const e=ergebnisse[id]; if(e==='termin'||e==='kein'||e==='nicht') W.anrufe++; if(e==='termin') W.termine++; }
+      for(const id in beratungen){ if(ergebnisse[id]!=='termin') continue; const b=beratungen[id]; if(b.abschluss==='ja') W.ja++; if(b.abschluss==='nein') W.nein++; if(b.steuer) W[b.steuer]++; }
+    }
+    $('#w-abschl').textContent=fmt.format(W.ja);
+    $('#w-abschl-s').textContent=W.anrufe?'aus '+fmt.format(W.anrufe)+' Anrufen, das sind '+fmt.format(Math.round(200*W.ja/W.anrufe))+' pro 200 Anrufe. Zufällig ausgewählt wären es etwa 36 (17,8 % in der Testwelle).':'noch keine Anrufe eingetragen';
+    const stz=W.mehr+W.kaum+W.weniger;
+    $('#w-richtig').textContent=stz?fmt.format(Math.round(100*W.mehr/stz))+' %':'–';
+    $('#w-richtig-s').textContent=stz?fmt.format(W.mehr)+' von '+fmt.format(stz)+' Fitness-Checks bei Haushalten, die mindestens 500 CHF mehr zahlen. Erwartet: gut 9 von 10, ohne Liste rund die Hälfte.':'noch keine Steuerrechnung aus einem Fitness-Check eingetragen';
+    const off=Math.max(0,W.termine-W.ja-W.nein);
+    $('#w-offen').textContent=fmt.format(off);
+    $('#w-offen-s').textContent=W.termine?'von '+fmt.format(W.termine)+' Terminen ist noch nicht festgehalten, ob die Beratung abgeschlossen wurde':'noch keine Termine';
     $('#dash-hinweis').textContent=demo?'Beispieldaten: alle Zahlen sind erfunden.':'Die Zahlen stammen aus den Einträgen in diesem Browser. Eine gemeinsame Ablage für alle Berater folgt im Pilot. Ein Gespräch ist ein Anruf mit Termin oder «kein Interesse»; «nicht erreicht» zählt als erledigt, aber nicht als Gespräch.';
   }
   $('#dash-demo').addEventListener('change',dashboard);
@@ -1567,6 +1737,41 @@ function angebote(h){ return ANGEBOTE.filter(a=>a.wenn(h)).slice(0,3); }
   beraterAnzeigen();
 
   function knoepfe(){ $('#export-liste').disabled=!daten; $('#export-info').disabled=!daten; }
+
+  // Rückmeldungen aus einer exportierten Anrufliste (früherer Monat) übernehmen.
+  // Ein Eintrag im Browser wird nur ersetzt, wenn der Eintrag in der Datei neuer ist.
+  function rueckEinlesen(text,name){
+    const p=parseCSV(text,['haushalt_id','ergebnis']);
+    const st=$('#status');
+    if(p.fehler){ st.replaceChildren(el('span',{class:'fehler'},name+': '+p.fehler)); return; }
+    const j=new Date(); const vormonat=new Date(j.getFullYear(),j.getMonth(),0,12).toISOString();
+    let neu=0, behalten=0, bera=0;
+    for(const r of p.rows){
+      const id=String(r.haushalt_id||'').trim(); if(!id) continue;
+      const lab=String(r.ergebnis||'').trim().toLowerCase();
+      const v=(ERG.find(x=>x[0]===lab||x[1].toLowerCase()===lab)||[])[0];
+      if(v && v!=='offen'){
+        const d=new Date(r.eingetragen_am||''); const zeit=isNaN(d)?vormonat:new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).toISOString();
+        const alt=zuordnung[id];
+        if(ergebnisse[id] && alt && new Date(alt.zeit)>=new Date(zeit)) behalten++;
+        else { ergebnisse[id]=v; zuordnung[id]={berater:String(r.berater||'').trim()||'Import', zeit}; neu++; }
+      }
+      const a=String(r.beratung_abgeschlossen||'').trim().toLowerCase(), s=String(r.steuer_laut_fitness_check||'').trim().toLowerCase();
+      if((['ja','nein'].includes(a)||['mehr','kaum','weniger'].includes(s)) && !beratungen[id]){
+        beratungen[id]={abschluss:['ja','nein'].includes(a)?a:'', steuer:['mehr','kaum','weniger'].includes(s)?s:'', zeit:new Date().toISOString()}; bera++;
+      }
+    }
+    speichern(); speichereZuordnung(); speichereBeratungen();
+    if(daten) laden(rohtext,quelle,true);
+    st.appendChild(el('p',null,name+': '+fmt.format(neu)+' Rückmeldungen übernommen'+(behalten?', '+fmt.format(behalten)+' neuere Einträge in diesem Browser behalten':'')+(bera?', '+fmt.format(bera)+(bera===1?' Eintrag':' Einträge')+' zum Fitness-Check':'')+'.'));
+  }
+  $('#rueck-knopf').addEventListener('click',()=>$('#rueck-datei').click());
+  $('#rueck-datei').addEventListener('change',()=>{ const inp2=$('#rueck-datei'); const f=inp2.files[0]; if(f) f.text().then(t=>rueckEinlesen(t,f.name)); inp2.value=''; });
+  $('#nur-meine').addEventListener('change',()=>{ aufteilungAnzeigen(); if(daten) liste(); });
+  $('#bv-abschluss').addEventListener('change',nachherSpeichern);
+  $('#bv-steuer').addEventListener('change',nachherSpeichern);
+  if(berater && !team.includes(berater)){ team.push(berater); speichereTeam(); }
+  aufteilungAnzeigen();
 
   $('#ziel').addEventListener('change',()=>{ const v=parseInt($('#ziel').value,10); if(v>0){ ziel=v; bilanz(); liste(); } else { $('#ziel').value=ziel; } });
   $('#nur-bis').addEventListener('change',liste);
